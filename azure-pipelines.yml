@@ -1,0 +1,27 @@
+trigger: none
+
+parameters:
+- name: fail
+  displayName: Make the test step fail
+  type: boolean
+  default: false
+
+pool:
+  name: Default   # self-hosted agent; with the free hosted grant use:  vmImage: ubuntu-latest
+
+stages:
+- stage: Build
+  jobs:
+  - job: build
+    steps:
+    - powershell: Write-Host "Building cw-sample-payments"
+      displayName: Build
+- stage: Test
+  dependsOn: Build
+  jobs:
+  - job: test
+    steps:
+    - powershell: |
+        if ('${{ parameters.fail }}' -eq 'True') { Write-Error 'Simulated failure: refund test (CW-4)'; exit 1 }
+        Write-Host 'All tests passed'
+      displayName: Run tests
